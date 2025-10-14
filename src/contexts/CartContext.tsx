@@ -5,8 +5,10 @@ interface CartContextType {
   cartItems: CartItem[];
   addToCart: (product: Product) => void;
   removeFromCart: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   cartCount: number;
+  totalPrice: number;
 }
 
 const CartContext = createContext<CartContextType | null>(null);
@@ -49,15 +51,26 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
+  const updateQuantity = (productId: string, quantity: number) => {
+    setCartItems(prev => {
+      const updatedCart = prev.map(item =>
+        item.id === productId ? { ...item, quantity: Math.max(0, quantity) } : item
+      ).filter(item => item.quantity > 0); // Hapus item jika kuantitas 0
+      updateLocalStorage(updatedCart);
+      return updatedCart;
+    });
+  };
+
   const clearCart = () => {
     setCartItems([]);
     localStorage.removeItem('cart');
   };
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+  const totalPrice = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, clearCart, cartCount }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, totalPrice }}>
       {children}
     </CartContext.Provider>
   );

@@ -7,6 +7,7 @@ import StarRating from './StarRating';
 import { Textarea } from './ui/textarea';
 import { useState } from 'react';
 import { Star } from 'lucide-react';
+import { Badge } from './ui/badge';
 
 interface ProductCardProps {
   product: Product;
@@ -24,15 +25,20 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
   const handleReviewSubmit = () => {
     if (newRating > 0) addRating(product.id, newRating);
-    if (newComment) addReview(product.id, { user: 'Pembeli', comment: newComment });
+    if (newComment) addReview(product.id, { user: 'Pembeli', comment: newComment, productId: product.id, productName: product.name });
     setNewRating(0);
     setNewComment('');
   };
 
+  const isOutOfStock = product.stock === 0;
+
   return (
     <Card className="flex flex-col">
       <CardHeader>
-        <img src={product.image} alt={product.name} className="rounded-md aspect-video object-cover" />
+        <div className="relative">
+          <img src={product.image} alt={product.name} className="rounded-md aspect-video object-cover" />
+          {isOutOfStock && <Badge variant="destructive" className="absolute top-2 right-2">Habis</Badge>}
+        </div>
         <CardTitle className="pt-4">{product.name}</CardTitle>
       </CardHeader>
       <CardContent className="flex-grow">
@@ -57,7 +63,9 @@ const ProductCard = ({ product }: ProductCardProps) => {
           />
           <Button className="mt-2 w-full" onClick={handleReviewSubmit}>Kirim Review</Button>
         </div>
-        <Button className="w-full" onClick={() => addToCart(product)}>Tambah ke Keranjang</Button>
+        <Button className="w-full" onClick={() => addToCart(product)} disabled={isOutOfStock}>
+          {isOutOfStock ? 'Stok Habis' : 'Tambah ke Keranjang'}
+        </Button>
       </CardFooter>
     </Card>
   );

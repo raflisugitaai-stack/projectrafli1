@@ -8,6 +8,7 @@ import { ProductProvider } from "@/contexts/ProductContext";
 import { CartProvider } from "@/contexts/CartContext";
 
 import HomePage from "./pages/HomePage";
+import CartPage from "./pages/CartPage";
 import AdminLayout from "./pages/AdminLayout";
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminProducts from "./pages/admin/Products";
@@ -15,6 +16,7 @@ import AdminReviews from "./pages/admin/Reviews";
 import LoginPage from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
+import UserLayout from "./components/user/UserLayout";
 
 const queryClient = new QueryClient();
 
@@ -25,7 +27,10 @@ const AppRoutes = () => {
       <Route path="/login" element={<LoginPage />} />
       
       <Route element={<ProtectedRoute allowedRoles={['pembeli']} />}>
-        <Route path="/" element={<HomePage />} />
+        <Route element={<UserLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/cart" element={<CartPage />} />
+        </Route>
       </Route>
       
       <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']} />}>
