@@ -5,7 +5,7 @@ import { useProducts } from '@/contexts/ProductContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { PRODUCT_CATEGORIES, ProductCategory, Product } from '@/types';
+import { ProductCategory } from '@/types';
 
 const HomePage = () => {
   const { products } = useProducts();
@@ -37,6 +37,8 @@ const HomePage = () => {
     }
   }, [products, searchTerm, selectedCategory, sortBy]);
 
+  const filterCategories: ProductCategory[] = ['Signature', 'Manual Brew'];
+
   return (
     <div className="container mx-auto py-8 px-6">
       <h2 className="text-3xl font-bold mb-2">Selamat datang, {user?.username || 'Sobat Senja'}!</h2>
@@ -58,7 +60,7 @@ const HomePage = () => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="Semua">Semua Kategori</SelectItem>
-              {PRODUCT_CATEGORIES.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+              {filterCategories.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={sortBy} onValueChange={setSortBy}>
