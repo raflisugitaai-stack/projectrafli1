@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product, Review } from '@/types';
+import { Product, Review, PRODUCT_CATEGORIES } from '@/types';
 
 const initialProducts: Product[] = [
   {
@@ -9,7 +9,9 @@ const initialProducts: Product[] = [
     description: 'Perpaduan espresso, susu segar, dan gula aren pilihan.',
     image: 'https://images.unsplash.com/photo-1557772654-f0f2209315f1?q=80&w=2592&auto=format&fit=crop',
     ratings: [5, 4, 5],
-    reviews: [{ id: 'r1', user: 'Budi', comment: 'Kopinya mantap!' }],
+    reviews: [{ id: 'r1', user: 'Budi', comment: 'Kopinya mantap!', productId: '1', productName: 'Kopi Susu Senja' }],
+    stock: 50,
+    category: 'Signature',
   },
   {
     id: '2',
@@ -19,6 +21,8 @@ const initialProducts: Product[] = [
     image: 'https://images.unsplash.com/photo-1580933215535-a3c3558a3f80?q=80&w=2592&auto=format&fit=crop',
     ratings: [4, 4],
     reviews: [],
+    stock: 100,
+    category: 'Manual Brew',
   },
   {
     id: '3',
@@ -27,7 +31,9 @@ const initialProducts: Product[] = [
     description: 'Susu steamed dengan sirup vanila, espresso, dan saus karamel.',
     image: 'https://images.unsplash.com/photo-1572442388828-79a7438b8b8b?q=80&w=2592&auto=format&fit=crop',
     ratings: [5, 5, 5, 4],
-    reviews: [{ id: 'r2', user: 'Siti', comment: 'Manisnya pas, suka banget.' }],
+    reviews: [{ id: 'r2', user: 'Siti', comment: 'Manisnya pas, suka banget.', productId: '3', productName: 'Caramel Macchiato' }],
+    stock: 3,
+    category: 'Signature',
   },
 ];
 
@@ -37,7 +43,8 @@ interface ProductContextType {
   updateProduct: (product: Product) => void;
   deleteProduct: (productId: string) => void;
   addRating: (productId: string, rating: number) => void;
-  addReview: (productId: string, review: Omit<Review, 'id'>) => void;
+  addReview: (productId: string, review: Omit<Review, 'id' | 'productId' | 'productName'>) => void;
+  deleteReview: (reviewId: string) => void;
 }
 
 const ProductContext = createContext<ProductContextType | null>(null);
@@ -92,16 +99,30 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   };
 
-  const addReview = (productId: string, review: Omit<Review, 'id'>) => {
+  const addReview = (productId: string, review: Omit<Review, 'id' | 'productId' | 'productName'>) => {
     setProducts(prev => {
-      const updated = prev.map(p => p.id === productId ? { ...p, reviews: [...p.reviews, { ...review, id: Date.now().toString() }] } : p);
+      const product = prev.find(p => p.id === productId);
+      if (!product) return prev;
+      const newReview = { ...review, id: Date.now().toString(), productId, productName: product.name };
+      const updated = prev.map(p => p.id === productId ? { ...p, reviews: [...p.reviews, newReview] } : p);
+      updateLocalStorage(updated);
+      return updated;
+    });
+  };
+
+  const deleteReview = (reviewId: string) => {
+    setProducts(prev => {
+      const updated = prev.map(p => ({
+        ...p,
+        reviews: p.reviews.filter(r => r.id !== reviewId),
+      }));
       updateLocalStorage(updated);
       return updated;
     });
   };
 
   return (
-    <ProductContext.Provider value={{ products, addProduct, updateProduct, deleteProduct, addRating, addReview }}>
+    <ProductContext.Provider value={{ products, addProduct, updateProduct, deleteProduct, addRating, addReview, deleteReview }}>
       {children}
     </ProductContext.Provider>
   );

@@ -1,7 +1,13 @@
+export const PRODUCT_CATEGORIES = ["Signature", "Manual Brew", "Non-Coffee", "Dingin", "Panas"] as const;
+
+export type ProductCategory = typeof PRODUCT_CATEGORIES[number];
+
 export interface Review {
   id: string;
   user: string;
   comment: string;
+  productId: string;
+  productName: string;
 }
 
 export interface Product {
@@ -12,6 +18,8 @@ export interface Product {
   image: string;
   ratings: number[];
   reviews: Review[];
+  stock: number;
+  category: ProductCategory;
 }
 
 export interface User {

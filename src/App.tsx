@@ -8,7 +8,10 @@ import { ProductProvider } from "@/contexts/ProductContext";
 import { CartProvider } from "@/contexts/CartContext";
 
 import HomePage from "./pages/HomePage";
-import AdminPage from "./pages/AdminPage";
+import AdminLayout from "./pages/AdminLayout";
+import AdminDashboard from "./pages/admin/Dashboard";
+import AdminProducts from "./pages/admin/Products";
+import AdminReviews from "./pages/admin/Reviews";
 import LoginPage from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -25,8 +28,13 @@ const AppRoutes = () => {
         <Route path="/" element={<HomePage />} />
       </Route>
       
-      <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
-        <Route path="/admin" element={<AdminPage />} />
+      <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']} />}>
+        <Route element={<AdminLayout />}>
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="products" element={<AdminProducts />} />
+          <Route path="reviews" element={<AdminReviews />} />
+        </Route>
       </Route>
 
       <Route path="/" element={user ? (user.role === 'admin' ? <Navigate to="/admin" /> : <Navigate to="/" />) : <Navigate to="/login" />} />
