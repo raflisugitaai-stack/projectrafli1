@@ -13,16 +13,6 @@ const CartPage = () => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(value);
   };
 
-  const handleCheckout = () => {
-    const message = cartItems.map(item => 
-      `${item.name} (x${item.quantity}) - ${formatCurrency(item.price * item.quantity)}`
-    ).join('\n');
-    const totalMessage = `\n*Total: ${formatCurrency(totalPrice)}*`;
-    const fullMessage = `Halo KopiSenja.in, saya mau pesan:\n\n${message}\n${totalMessage}`;
-    const whatsappUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(fullMessage)}`; // Ganti dengan nomor WA Anda
-    window.open(whatsappUrl, '_blank');
-  };
-
   return (
     <div className="container mx-auto py-8 px-6">
       <h1 className="text-3xl font-bold mb-6">Keranjang Belanja</h1>
@@ -100,7 +90,9 @@ const CartPage = () => {
                 </div>
               </CardContent>
               <CardFooter>
-                <Button className="w-full" onClick={handleCheckout}>Pesan Sekarang via WhatsApp</Button>
+                <Button asChild className="w-full">
+                  <Link to="/checkout">Lanjut ke Pembayaran</Link>
+                </Button>
               </CardFooter>
             </Card>
           </div>

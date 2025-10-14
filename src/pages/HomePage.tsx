@@ -1,23 +1,41 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import ProductCard from '@/components/ProductCard';
 import PromoBanner from '@/components/user/PromoBanner';
 import { useProducts } from '@/contexts/ProductContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { PRODUCT_CATEGORIES, ProductCategory } from '@/types';
+import { PRODUCT_CATEGORIES, ProductCategory, Product } from '@/types';
 
 const HomePage = () => {
   const { products } = useProducts();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'Semua'>('Semua');
+  const [sortBy, setSortBy] = useState('popular');
 
-  const filteredProducts = products.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === 'Semua' || product.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  const filteredAndSortedProducts = useMemo(() => {
+    let filtered = products.filter(product => {
+      const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory = selectedCategory === 'Semua' || product.category === selectedCategory;
+      return matchesSearch && matchesCategory;
+    });
+
+    switch (sortBy) {
+      case 'price-asc':
+        return filtered.sort((a, b) => a.price - b.price);
+      case 'price-desc':
+        return filtered.sort((a, b) => b.price - a.price);
+      case 'rating-desc':
+        return filtered.sort((a, b) => {
+          const ratingA = a.ratings.length > 0 ? a.ratings.reduce((x, y) => x + y, 0) / a.ratings.length : 0;
+          const ratingB = b.ratings.length > 0 ? b.ratings.reduce((x, y) => x + y, 0) / b.ratings.length : 0;
+          return ratingB - ratingA;
+        });
+      default: // 'popular'
+        return filtered;
+    }
+  }, [products, searchTerm, selectedCategory, sortBy]);
 
   return (
     <div className="container mx-auto py-8 px-6">
@@ -33,20 +51,33 @@ const HomePage = () => {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        <Select value={selectedCategory} onValueChange={(value) => setSelectedCategory(value as ProductCategory | 'Semua')}>
-          <SelectTrigger className="w-full md:w-[180px]">
-            <SelectValue placeholder="Filter Kategori" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="Semua">Semua Kategori</SelectItem>
-            {PRODUCT_CATEGORIES.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <div className="flex gap-4">
+          <Select value={selectedCategory} onValueChange={(value) => setSelectedCategory(value as ProductCategory | 'Semua')}>
+            <SelectTrigger className="w-full md:w-[180px]">
+              <SelectValue placeholder="Filter Kategori" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Semua">Semua Kategori</SelectItem>
+              {PRODUCT_CATEGORIES.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger className="w-full md:w-[180px]">
+              <SelectValue placeholder="Urutkan" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="popular">Populer</SelectItem>
+              <SelectItem value="price-asc">Harga Terendah</SelectItem>
+              <SelectItem value="price-desc">Harga Tertinggi</SelectItem>
+              <SelectItem value="rating-desc">Rating Tertinggi</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {filteredProducts.length > 0 ? (
-          filteredProducts.map((product) => (
+        {filteredAndSortedProducts.length > 0 ? (
+          filteredAndSortedProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))
         ) : (

@@ -9,6 +9,8 @@ import { CartProvider } from "@/contexts/CartContext";
 
 import HomePage from "./pages/HomePage";
 import CartPage from "./pages/CartPage";
+import CheckoutPage from "./pages/CheckoutPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
 import AdminLayout from "./pages/AdminLayout";
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminProducts from "./pages/admin/Products";
@@ -29,7 +31,9 @@ const AppRoutes = () => {
       <Route element={<ProtectedRoute allowedRoles={['pembeli']} />}>
         <Route element={<UserLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/product/:id" element={<ProductDetailPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
         </Route>
       </Route>
       
