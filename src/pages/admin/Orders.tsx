@@ -1,26 +1,28 @@
 import { useState } from 'react';
 import { useOrders } from '@/contexts/OrderContext';
 import { useProducts } from '@/contexts/ProductContext';
-import { OrderStatus, CustomerDetails, CartItem, Product } from '@/types';
+import { OrderStatus, CustomerDetails, CartItem, SavedOrder } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { PlusCircle, Trash2 } from 'lucide-react';
-import { showSuccess, showError } from '@/utils/toast';
+import { Edit, Trash2 } from 'lucide-react';
+import { showError } from '@/utils/toast';
 
 const AdminOrders = () => {
-  const { orders, updateOrderStatus, addOrder } = useOrders();
+  const { orders, updateOrderStatus, updateOrder } = useOrders();
   const { products } = useProducts();
 
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingOrder, setEditingOrder] = useState<SavedOrder | null>(null);
+  
   const [customerDetails, setCustomerDetails] = useState<CustomerDetails>({ name: '', phone: '', address: '' });
-  const [newOrderItems, setNewOrderItems] = useState<CartItem[]>([]);
+  const [orderItems, setOrderItems] = useState<CartItem[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<string>('');
   const [selectedQuantity, setSelectedQuantity] = useState(1);
 
@@ -37,6 +39,13 @@ const AdminOrders = () => {
     }
   };
 
+  const handleOpenEditDialog = (order: SavedOrder) => {
+    setEditingOrder(order);
+    setCustomerDetails(order.customer);
+    setOrderItems([...order.items]);
+    setIsEditDialogOpen(true);
+  };
+
   const handleAddItem = () => {
     if (!selectedProduct || selectedQuantity <= 0) {
       showError("Pilih produk dan jumlah yang valid.");
@@ -45,7 +54,7 @@ const AdminOrders = () => {
     const productToAdd = products.find(p => p.id === selectedProduct);
     if (!productToAdd) return;
 
-    setNewOrderItems(prev => {
+    setOrderItems(prev => {
       const existingItem = prev.find(item => item.id === productToAdd.id);
       if (existingItem) {
         return prev.map(item => item.id === productToAdd.id ? { ...item, quantity: item.quantity + selectedQuantity } : item);
@@ -55,109 +64,31 @@ const AdminOrders = () => {
   };
 
   const handleRemoveItem = (productId: string) => {
-    setNewOrderItems(prev => prev.filter(item => item.id !== productId));
+    setOrderItems(prev => prev.filter(item => item.id !== productId));
   };
 
-  const resetDialog = () => {
-    setCustomerDetails({ name: '', phone: '', address: '' });
-    setNewOrderItems([]);
-    setSelectedProduct('');
-    setSelectedQuantity(1);
-    setIsDialogOpen(false);
-  };
-
-  const handleSaveOrder = () => {
+  const handleSaveChanges = () => {
+    if (!editingOrder) return;
     if (!customerDetails.name || !customerDetails.phone) {
       showError("Nama dan No. HP pelanggan harus diisi.");
       return;
     }
-    if (newOrderItems.length === 0) {
+    if (orderItems.length === 0) {
       showError("Pesanan harus memiliki setidaknya satu item.");
       return;
     }
 
-    const total = newOrderItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-    addOrder({ items: newOrderItems, total, customer: customerDetails });
-    showSuccess("Pesanan baru berhasil ditambahkan!");
-    resetDialog();
+    updateOrder(editingOrder.id, { customer: customerDetails, items: orderItems });
+    setIsEditDialogOpen(false);
+    setEditingOrder(null);
   };
 
-  const totalNewOrder = newOrderItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const totalEditedOrder = orderItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Manajemen Pesanan</h1>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> Tambah Pesanan
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Tambah Pesanan Baru</DialogTitle>
-            </DialogHeader>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
-              <div className="space-y-4">
-                <h3 className="font-semibold">Detail Pelanggan</h3>
-                <div className="space-y-2">
-                  <Label htmlFor="name">Nama</Label>
-                  <Input id="name" value={customerDetails.name} onChange={(e) => setCustomerDetails({...customerDetails, name: e.target.value})} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="phone">No. HP</Label>
-                  <Input id="phone" value={customerDetails.phone} onChange={(e) => setCustomerDetails({...customerDetails, phone: e.target.value})} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="address">Alamat</Label>
-                  <Textarea id="address" value={customerDetails.address} onChange={(e) => setCustomerDetails({...customerDetails, address: e.target.value})} />
-                </div>
-              </div>
-              <div className="space-y-4">
-                <h3 className="font-semibold">Item Pesanan</h3>
-                <div className="flex items-end gap-2">
-                  <div className="flex-grow">
-                    <Label>Produk</Label>
-                    <Select value={selectedProduct} onValueChange={setSelectedProduct}>
-                      <SelectTrigger><SelectValue placeholder="Pilih produk" /></SelectTrigger>
-                      <SelectContent>
-                        {products.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="w-20">
-                    <Label>Jumlah</Label>
-                    <Input type="number" value={selectedQuantity} onChange={(e) => setSelectedQuantity(Number(e.target.value))} min={1} />
-                  </div>
-                  <Button onClick={handleAddItem}>Tambah</Button>
-                </div>
-                <div className="space-y-2 border rounded-md p-2 h-40 overflow-y-auto">
-                  {newOrderItems.length > 0 ? newOrderItems.map(item => (
-                    <div key={item.id} className="flex justify-between items-center text-sm">
-                      <span>{item.name} x {item.quantity}</span>
-                      <div className="flex items-center gap-2">
-                        <span>{formatCurrency(item.price * item.quantity)}</span>
-                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveItem(item.id)}>
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                        </Button>
-                      </div>
-                    </div>
-                  )) : <p className="text-sm text-muted-foreground text-center pt-4">Belum ada item ditambahkan.</p>}
-                </div>
-                <div className="flex justify-between font-bold text-lg">
-                  <span>Total:</span>
-                  <span>{formatCurrency(totalNewOrder)}</span>
-                </div>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={resetDialog}>Batal</Button>
-              <Button onClick={handleSaveOrder}>Simpan Pesanan</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+      <h1 className="text-3xl font-bold mb-6">Manajemen Pesanan</h1>
+      
       <Card>
         <CardHeader>
           <CardTitle>Daftar Pesanan</CardTitle>
@@ -172,7 +103,7 @@ const AdminOrders = () => {
                   <TableHead>Tanggal</TableHead>
                   <TableHead>Total</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Ubah Status</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -185,7 +116,7 @@ const AdminOrders = () => {
                     <TableCell>
                       <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right flex items-center justify-end gap-2">
                       <Select
                         value={order.status}
                         onValueChange={(value) => updateOrderStatus(order.id, value as OrderStatus)}
@@ -200,6 +131,9 @@ const AdminOrders = () => {
                           <SelectItem value="Dibatalkan">Dibatalkan</SelectItem>
                         </SelectContent>
                       </Select>
+                      <Button variant="ghost" size="icon" onClick={() => handleOpenEditDialog(order)}>
+                        <Edit className="h-4 w-4" />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 )) : (
@@ -212,6 +146,71 @@ const AdminOrders = () => {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Pesanan #{editingOrder?.id.split('-')[1]}</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
+            <div className="space-y-4">
+              <h3 className="font-semibold">Detail Pelanggan</h3>
+              <div className="space-y-2">
+                <Label htmlFor="name">Nama</Label>
+                <Input id="name" value={customerDetails.name} onChange={(e) => setCustomerDetails({...customerDetails, name: e.target.value})} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phone">No. HP</Label>
+                <Input id="phone" value={customerDetails.phone} onChange={(e) => setCustomerDetails({...customerDetails, phone: e.target.value})} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="address">Alamat</Label>
+                <Textarea id="address" value={customerDetails.address} onChange={(e) => setCustomerDetails({...customerDetails, address: e.target.value})} />
+              </div>
+            </div>
+            <div className="space-y-4">
+              <h3 className="font-semibold">Item Pesanan</h3>
+              <div className="flex items-end gap-2">
+                <div className="flex-grow">
+                  <Label>Produk</Label>
+                  <Select value={selectedProduct} onValueChange={setSelectedProduct}>
+                    <SelectTrigger><SelectValue placeholder="Pilih produk" /></SelectTrigger>
+                    <SelectContent>
+                      {products.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="w-20">
+                  <Label>Jumlah</Label>
+                  <Input type="number" value={selectedQuantity} onChange={(e) => setSelectedQuantity(Number(e.target.value))} min={1} />
+                </div>
+                <Button onClick={handleAddItem}>Tambah</Button>
+              </div>
+              <div className="space-y-2 border rounded-md p-2 h-40 overflow-y-auto">
+                {orderItems.length > 0 ? orderItems.map(item => (
+                  <div key={item.id} className="flex justify-between items-center text-sm">
+                    <span>{item.name} x {item.quantity}</span>
+                    <div className="flex items-center gap-2">
+                      <span>{formatCurrency(item.price * item.quantity)}</span>
+                      <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveItem(item.id)}>
+                        <Trash2 className="h-4 w-4 text-red-500" />
+                      </Button>
+                    </div>
+                  </div>
+                )) : <p className="text-sm text-muted-foreground text-center pt-4">Belum ada item.</p>}
+              </div>
+              <div className="flex justify-between font-bold text-lg">
+                <span>Total:</span>
+                <span>{formatCurrency(totalEditedOrder)}</span>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Batal</Button>
+            <Button onClick={handleSaveChanges}>Simpan Perubahan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

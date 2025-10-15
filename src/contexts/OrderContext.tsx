@@ -6,6 +6,7 @@ interface OrderContextType {
   orders: SavedOrder[];
   addOrder: (orderData: { items: CartItem[], total: number, customer: CustomerDetails }) => void;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  updateOrder: (orderId: string, updatedData: { items: CartItem[], customer: CustomerDetails }) => void;
 }
 
 const OrderContext = createContext<OrderContextType | null>(null);
@@ -44,8 +45,25 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showSuccess(`Status pesanan #${orderId.split('-')[1]} diperbarui.`);
   };
 
+  const updateOrder = (orderId: string, updatedData: { items: CartItem[], customer: CustomerDetails }) => {
+    const updatedOrders = orders.map(order => {
+      if (order.id === orderId) {
+        const newTotal = updatedData.items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+        return {
+          ...order,
+          customer: updatedData.customer,
+          items: updatedData.items,
+          total: newTotal,
+        };
+      }
+      return order;
+    });
+    updateLocalStorage(updatedOrders);
+    showSuccess(`Pesanan #${orderId.split('-')[1]} berhasil diperbarui.`);
+  };
+
   return (
-    <OrderContext.Provider value={{ orders, addOrder, updateOrderStatus }}>
+    <OrderContext.Provider value={{ orders, addOrder, updateOrderStatus, updateOrder }}>
       {children}
     </OrderContext.Provider>
   );
