@@ -30,3 +30,24 @@ export interface User {
 export interface CartItem extends Product {
   quantity: number;
 }
+
+export type OrderStatus = 'Baru' | 'Diproses' | 'Selesai' | 'Dibatalkan';
+
+export interface Order {
+  id: string;
+  created_at: string;
+  total: number;
+  status: OrderStatus;
+  // Relasi ini mungkin perlu di-populate di client-side
+  pelanggan?: {
+    nama: string;
+    no_hp: string;
+  };
+  item_pesanan: {
+    jumlah: number;
+    katalog: {
+      nama: string;
+      harga: number;
+    }
+  }[];
+}

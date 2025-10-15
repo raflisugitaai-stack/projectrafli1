@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -5,23 +6,77 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useNavigate } from 'react-router-dom';
-import { showSuccess } from '@/utils/toast';
+import { showSuccess, showError, showLoading, dismissToast } from '@/utils/toast';
+import { supabase } from '@/integrations/supabase/client';
 
 const CheckoutPage = () => {
   const { cartItems, totalPrice, clearCart } = useCart();
   const navigate = useNavigate();
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(value);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Di aplikasi nyata, di sini kita akan mengirim data ke backend.
-    // Untuk saat ini, kita hanya akan membersihkan keranjang dan menampilkan pesan sukses.
-    clearCart();
-    showSuccess('Pesanan berhasil dibuat! Terima kasih.');
-    navigate('/');
+    const loadingToast = showLoading('Memproses pesanan...');
+
+    try {
+      // 1. Buat atau cari pelanggan
+      let customerId;
+      const { data: existingCustomer, error: findError } = await supabase
+        .from('pelanggan')
+        .select('id')
+        .eq('no_hp', customerPhone)
+        .single();
+
+      if (findError && findError.code !== 'PGRST116') { // PGRST116 = no rows found
+        throw findError;
+      }
+
+      if (existingCustomer) {
+        customerId = existingCustomer.id;
+      } else {
+        const { data: newCustomer, error: insertError } = await supabase
+          .from('pelanggan')
+          .insert({ nama: customerName, no_hp: customerPhone, alamat: customerAddress })
+          .select('id')
+          .single();
+        if (insertError) throw insertError;
+        customerId = newCustomer.id;
+      }
+
+      // 2. Buat pesanan
+      const { data: orderData, error: orderError } = await supabase
+        .from('pesanan')
+        .insert({ id_pelanggan: customerId, total: totalPrice })
+        .select('id')
+        .single();
+      if (orderError) throw orderError;
+      const orderId = orderData.id;
+
+      // 3. Masukkan item pesanan
+      const orderItems = cartItems.map(item => ({
+        id_pesanan: orderId,
+        id_kopi: item.id,
+        jumlah: item.quantity,
+        harga_saat_pesan: item.price,
+      }));
+      const { error: itemsError } = await supabase.from('item_pesanan').insert(orderItems);
+      if (itemsError) throw itemsError;
+
+      dismissToast(loadingToast);
+      showSuccess('Pesanan berhasil dibuat! Terima kasih.');
+      clearCart();
+      navigate('/');
+    } catch (error: any) {
+      dismissToast(loadingToast);
+      showError(`Gagal membuat pesanan: ${error.message}`);
+      console.error(error);
+    }
   };
 
   if (cartItems.length === 0) {
@@ -46,15 +101,15 @@ const CheckoutPage = () => {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Nama Lengkap</Label>
-                <Input id="name" placeholder="John Doe" required />
+                <Input id="name" placeholder="John Doe" required value={customerName} onChange={e => setCustomerName(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="phone">Nomor WhatsApp</Label>
-                <Input id="phone" type="tel" placeholder="081234567890" required />
+                <Input id="phone" type="tel" placeholder="081234567890" required value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="address">Alamat (opsional)</Label>
-                <Textarea id="address" placeholder="Jl. Kopi Senja No. 1" />
+                <Textarea id="address" placeholder="Jl. Kopi Senja No. 1" value={customerAddress} onChange={e => setCustomerAddress(e.target.value)} />
               </div>
             </CardContent>
           </Card>

@@ -15,6 +15,7 @@ import AdminLayout from "./pages/AdminLayout";
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminProducts from "./pages/admin/Products";
 import AdminReviews from "./pages/admin/Reviews";
+import AdminOrders from "./pages/admin/Orders";
 import LoginPage from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -42,6 +43,7 @@ const AppRoutes = () => {
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="products" element={<AdminProducts />} />
+          <Route path="orders" element={<AdminOrders />} />
           <Route path="reviews" element={<AdminReviews />} />
         </Route>
       </Route>
