@@ -5,11 +5,11 @@ import { useProducts } from '@/contexts/ProductContext';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ProductCategory } from '@/types';
-import { useSession } from '@/contexts/SessionContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 const HomePage = () => {
   const { products } = useProducts();
-  const { profile } = useSession();
+  const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'Semua'>('Semua');
   const [sortBy, setSortBy] = useState('popular');
@@ -41,7 +41,7 @@ const HomePage = () => {
 
   return (
     <div className="container mx-auto py-8 px-6">
-      <h2 className="text-3xl font-bold mb-2">Selamat datang, {profile?.nama || 'Sobat Senja'}!</h2>
+      <h2 className="text-3xl font-bold mb-2">Selamat datang, {user?.username || 'Sobat Senja'}!</h2>
       <p className="text-muted-foreground mb-6">Mau ngopi apa hari ini?</p>
       
       <PromoBanner />

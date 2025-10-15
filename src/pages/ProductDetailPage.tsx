@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useProducts } from '@/contexts/ProductContext';
 import { useCart } from '@/contexts/CartContext';
-import { useSession } from '@/contexts/SessionContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +29,7 @@ const ProductDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const { products, addReview, updateReview, deleteReview } = useProducts();
   const { addToCart } = useCart();
-  const { profile, user } = useSession();
+  const { user } = useAuth();
   const reviewFormRef = useRef<HTMLDivElement>(null);
 
   const [newRating, setNewRating] = useState(0);
@@ -47,7 +47,7 @@ const ProductDetailPage = () => {
     : 'N/A';
   
   const isOutOfStock = product.stock === 0;
-  const reviewerName = profile?.nama || user?.email;
+  const reviewerName = user?.username;
   const userHasReviewed = reviewerName && product.reviews.some(r => r.user === reviewerName);
 
   const handleEditClick = (review: Review) => {
