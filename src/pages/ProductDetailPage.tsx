@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useProducts } from '@/contexts/ProductContext';
 import { useCart } from '@/contexts/CartContext';
@@ -6,21 +6,24 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Star, ArrowLeft } from 'lucide-react';
+import { Star, ArrowLeft, Edit } from 'lucide-react';
 import NotFound from './NotFound';
 import StarRating from '@/components/StarRating';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { showSuccess } from '@/utils/toast';
+import { showSuccess, showError } from '@/utils/toast';
+import { Review } from '@/types';
 
 const ProductDetailPage = () => {
   const { id } = useParams<{ id: string }>();
-  const { products, addRating, addReview } = useProducts();
+  const { products, addReview, updateReview } = useProducts();
   const { addToCart } = useCart();
   const { user } = useAuth();
+  const reviewFormRef = useRef<HTMLDivElement>(null);
 
   const [newRating, setNewRating] = useState(0);
   const [newComment, setNewComment] = useState('');
+  const [editingReview, setEditingReview] = useState<Review | null>(null);
 
   const product = products.find(p => p.id === id);
 
@@ -28,29 +31,49 @@ const ProductDetailPage = () => {
     return <NotFound />;
   }
 
-  const averageRating = product.ratings.length > 0
-    ? (product.ratings.reduce((a, b) => a + b, 0) / product.ratings.length).toFixed(1)
+  const averageRating = product.reviews.length > 0
+    ? (product.reviews.reduce((acc, review) => acc + review.rating, 0) / product.reviews.length).toFixed(1)
     : 'N/A';
   
   const isOutOfStock = product.stock === 0;
+  const userHasReviewed = user && product.reviews.some(r => r.user === user.username);
+
+  const handleEditClick = (review: Review) => {
+    setEditingReview(review);
+    setNewRating(review.rating);
+    setNewComment(review.comment);
+    reviewFormRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingReview(null);
+    setNewRating(0);
+    setNewComment('');
+  };
 
   const handleSubmitReview = () => {
     if (!id || !user) return;
     if (newRating === 0) {
-      alert('Harap berikan rating bintang.');
+      showError('Harap berikan rating bintang.');
       return;
     }
     if (newComment.trim() === '') {
-      alert('Harap tulis komentar review Anda.');
+      showError('Harap tulis komentar review Anda.');
       return;
     }
 
-    addRating(id, newRating);
-    addReview(id, { user: user.username, comment: newComment });
+    if (editingReview) {
+      // Update review
+      const updatedReview = { ...editingReview, rating: newRating, comment: newComment };
+      updateReview(id, updatedReview);
+      showSuccess('Ulasan Anda berhasil diperbarui!');
+    } else {
+      // Add new review
+      addReview(id, { user: user.username, comment: newComment, rating: newRating });
+      showSuccess('Terima kasih atas ulasan Anda!');
+    }
     
-    showSuccess('Terima kasih atas ulasan Anda!');
-    setNewRating(0);
-    setNewComment('');
+    handleCancelEdit();
   };
 
   return (
@@ -77,7 +100,7 @@ const ProductDetailPage = () => {
           <div className="flex items-center gap-2 mb-4">
             <Star className="h-5 w-5 text-yellow-400 fill-yellow-400" />
             <span className="font-semibold">{averageRating}</span>
-            <span className="text-muted-foreground">({product.ratings.length} rating)</span>
+            <span className="text-muted-foreground">({product.reviews.length} rating)</span>
           </div>
           <p className="text-muted-foreground mb-6">{product.description}</p>
           <Button size="lg" className="w-full" onClick={() => addToCart(product)} disabled={isOutOfStock}>
@@ -93,8 +116,20 @@ const ProductDetailPage = () => {
             {product.reviews.length > 0 ? (
               product.reviews.map(review => (
                 <Card key={review.id}>
-                  <CardHeader>
-                    <CardTitle className="text-lg">{review.user}</CardTitle>
+                  <CardHeader className="flex flex-row justify-between items-start">
+                    <div>
+                      <CardTitle className="text-lg">{review.user}</CardTitle>
+                      <div className="flex items-center mt-1">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className={`h-4 w-4 ${i < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} />
+                        ))}
+                      </div>
+                    </div>
+                    {user?.username === review.user && (
+                      <Button variant="ghost" size="icon" onClick={() => handleEditClick(review)}>
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    )}
                   </CardHeader>
                   <CardContent>
                     <p>{review.comment}</p>
@@ -106,28 +141,37 @@ const ProductDetailPage = () => {
             )}
           </div>
         </div>
-        <div>
-          <Card>
-            <CardHeader>
-              <CardTitle>Tulis Ulasan Anda</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label>Rating Anda</Label>
-                <StarRating rating={newRating} setRating={setNewRating} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="comment">Komentar</Label>
-                <Textarea 
-                  id="comment" 
-                  placeholder="Bagaimana pendapatmu tentang kopi ini?" 
-                  value={newComment}
-                  onChange={(e) => setNewComment(e.target.value)}
-                />
-              </div>
-              <Button onClick={handleSubmitReview} className="w-full">Kirim Ulasan</Button>
-            </CardContent>
-          </Card>
+        <div ref={reviewFormRef}>
+          {(!userHasReviewed || editingReview) && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{editingReview ? 'Edit Ulasan Anda' : 'Tulis Ulasan Anda'}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Rating Anda</Label>
+                  <StarRating rating={newRating} setRating={setNewRating} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="comment">Komentar</Label>
+                  <Textarea 
+                    id="comment" 
+                    placeholder="Bagaimana pendapatmu tentang kopi ini?" 
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                  />
+                </div>
+                <div className="flex gap-2">
+                  {editingReview && (
+                    <Button variant="outline" onClick={handleCancelEdit} className="w-full">Batal</Button>
+                  )}
+                  <Button onClick={handleSubmitReview} className="w-full">
+                    {editingReview ? 'Update Ulasan' : 'Kirim Ulasan'}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>

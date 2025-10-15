@@ -11,7 +11,7 @@ const AdminDashboard = () => {
   const allReviews = products.flatMap(p => p.reviews);
   const totalReviews = allReviews.length;
   
-  const allRatings = products.flatMap(p => p.ratings);
+  const allRatings = allReviews.map(r => r.rating);
   const averageRating = allRatings.length > 0
     ? (allRatings.reduce((a, b) => a + b, 0) / allRatings.length).toFixed(1)
     : 'N/A';

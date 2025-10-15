@@ -13,8 +13,8 @@ interface ProductCardProps {
 const ProductCard = ({ product }: ProductCardProps) => {
   const { addToCart } = useCart();
 
-  const averageRating = product.ratings.length > 0
-    ? product.ratings.reduce((a, b) => a + b, 0) / product.ratings.length
+  const averageRating = product.reviews.length > 0
+    ? product.reviews.reduce((acc, review) => acc + review.rating, 0) / product.reviews.length
     : 0;
 
   const isOutOfStock = product.stock === 0;
@@ -38,7 +38,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           </p>
           <div className="flex items-center gap-2 mt-2">
             <Star className="h-5 w-5 text-yellow-400 fill-yellow-400" />
-            <span>{averageRating.toFixed(1)} ({product.ratings.length} rating)</span>
+            <span>{averageRating.toFixed(1)} ({product.reviews.length} rating)</span>
           </div>
         </CardContent>
       </Link>

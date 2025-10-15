@@ -6,6 +6,7 @@ export interface Review {
   id: string;
   user: string;
   comment: string;
+  rating: number;
   productId: string;
   productName: string;
 }
@@ -16,7 +17,6 @@ export interface Product {
   price: number;
   description: string;
   image: string;
-  ratings: number[];
   reviews: Review[];
   stock: number;
   category: ProductCategory;

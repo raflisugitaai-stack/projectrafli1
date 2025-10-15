@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product, Review, PRODUCT_CATEGORIES } from '@/types';
+import { Product, Review } from '@/types';
 
 const initialProducts: Product[] = [
   {
@@ -8,8 +8,7 @@ const initialProducts: Product[] = [
     price: 18000,
     description: 'Perpaduan espresso, susu segar, dan gula aren pilihan.',
     image: 'https://images.unsplash.com/photo-1557772654-f0f2209315f1?q=80&w=2592&auto=format&fit=crop',
-    ratings: [5, 4, 5],
-    reviews: [{ id: 'r1', user: 'Budi', comment: 'Kopinya mantap!', productId: '1', productName: 'Kopi Susu Senja' }],
+    reviews: [{ id: 'r1', user: 'Budi', comment: 'Kopinya mantap!', rating: 5, productId: '1', productName: 'Kopi Susu Senja' }],
     stock: 50,
     category: 'Signature',
   },
@@ -19,7 +18,6 @@ const initialProducts: Product[] = [
     price: 15000,
     description: 'Espresso shot yang disajikan dengan air panas.',
     image: 'https://images.unsplash.com/photo-1580933215535-a3c3558a3f80?q=80&w=2592&auto=format&fit=crop',
-    ratings: [4, 4],
     reviews: [],
     stock: 100,
     category: 'Manual Brew',
@@ -30,8 +28,7 @@ const initialProducts: Product[] = [
     price: 22000,
     description: 'Susu steamed dengan sirup vanila, espresso, dan saus karamel.',
     image: 'https://images.unsplash.com/photo-1572442388828-79a7438b8b8b?q=80&w=2592&auto=format&fit=crop',
-    ratings: [5, 5, 5, 4],
-    reviews: [{ id: 'r2', user: 'Siti', comment: 'Manisnya pas, suka banget.', productId: '3', productName: 'Caramel Macchiato' }],
+    reviews: [{ id: 'r2', user: 'Siti', comment: 'Manisnya pas, suka banget.', rating: 5, productId: '3', productName: 'Caramel Macchiato' }],
     stock: 3,
     category: 'Signature',
   },
@@ -39,11 +36,11 @@ const initialProducts: Product[] = [
 
 interface ProductContextType {
   products: Product[];
-  addProduct: (product: Omit<Product, 'id' | 'ratings' | 'reviews'>) => void;
+  addProduct: (product: Omit<Product, 'id' | 'reviews'>) => void;
   updateProduct: (product: Product) => void;
   deleteProduct: (productId: string) => void;
-  addRating: (productId: string, rating: number) => void;
   addReview: (productId: string, review: Omit<Review, 'id' | 'productId' | 'productName'>) => void;
+  updateReview: (productId: string, updatedReview: Review) => void;
   deleteReview: (reviewId: string) => void;
 }
 
@@ -66,9 +63,9 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
     localStorage.setItem('products', JSON.stringify(updatedProducts));
   };
 
-  const addProduct = (product: Omit<Product, 'id' | 'ratings' | 'reviews'>) => {
+  const addProduct = (product: Omit<Product, 'id' | 'reviews'>) => {
     setProducts(prev => {
-      const newProduct = { ...product, id: Date.now().toString(), ratings: [], reviews: [] };
+      const newProduct = { ...product, id: Date.now().toString(), reviews: [] };
       const updated = [...prev, newProduct];
       updateLocalStorage(updated);
       return updated;
@@ -91,20 +88,28 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   };
 
-  const addRating = (productId: string, rating: number) => {
-    setProducts(prev => {
-      const updated = prev.map(p => p.id === productId ? { ...p, ratings: [...p.ratings, rating] } : p);
-      updateLocalStorage(updated);
-      return updated;
-    });
-  };
-
   const addReview = (productId: string, review: Omit<Review, 'id' | 'productId' | 'productName'>) => {
     setProducts(prev => {
       const product = prev.find(p => p.id === productId);
       if (!product) return prev;
       const newReview = { ...review, id: Date.now().toString(), productId, productName: product.name };
       const updated = prev.map(p => p.id === productId ? { ...p, reviews: [...p.reviews, newReview] } : p);
+      updateLocalStorage(updated);
+      return updated;
+    });
+  };
+
+  const updateReview = (productId: string, updatedReview: Review) => {
+    setProducts(prev => {
+      const updated = prev.map(p => {
+        if (p.id === productId) {
+          return {
+            ...p,
+            reviews: p.reviews.map(r => r.id === updatedReview.id ? updatedReview : r),
+          };
+        }
+        return p;
+      });
       updateLocalStorage(updated);
       return updated;
     });
@@ -122,7 +127,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   return (
-    <ProductContext.Provider value={{ products, addProduct, updateProduct, deleteProduct, addRating, addReview, deleteReview }}>
+    <ProductContext.Provider value={{ products, addProduct, updateProduct, deleteProduct, addReview, updateReview, deleteReview }}>
       {children}
     </ProductContext.Provider>
   );
