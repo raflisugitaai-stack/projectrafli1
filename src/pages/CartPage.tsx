@@ -4,13 +4,34 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Trash2, Minus, Plus, ShoppingCart } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { showSuccess } from '@/utils/toast';
+import { SavedOrder } from '@/types';
 
 const CartPage = () => {
-  const { cartItems, removeFromCart, updateQuantity, totalPrice } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, totalPrice, clearCart } = useCart();
+  const navigate = useNavigate();
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(value);
+  };
+
+  const handleOrderNow = () => {
+    const newOrder: SavedOrder = {
+      id: `KS-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      items: cartItems,
+      total: totalPrice,
+      status: 'Baru',
+    };
+
+    const orderHistory = JSON.parse(localStorage.getItem('order_history') || '[]');
+    orderHistory.unshift(newOrder);
+    localStorage.setItem('order_history', JSON.stringify(orderHistory));
+
+    clearCart();
+    showSuccess('Pesanan Anda berhasil dibuat!');
+    navigate('/history');
   };
 
   return (
@@ -90,8 +111,8 @@ const CartPage = () => {
                 </div>
               </CardContent>
               <CardFooter>
-                <Button asChild className="w-full">
-                  <Link to="/checkout">Lanjut ke Pembayaran</Link>
+                <Button className="w-full" onClick={handleOrderNow}>
+                  Pesan Sekarang
                 </Button>
               </CardFooter>
             </Card>

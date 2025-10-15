@@ -18,6 +18,8 @@ import LoginPage from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import UserLayout from "./components/user/UserLayout";
+import OrderHistoryPage from "./pages/OrderHistoryPage";
+import ProfilePage from "./pages/ProfilePage";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +34,8 @@ const AppRoutes = () => {
           <Route path="/" element={<HomePage />} />
           <Route path="/product/:id" element={<ProductDetailPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/history" element={<OrderHistoryPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
       

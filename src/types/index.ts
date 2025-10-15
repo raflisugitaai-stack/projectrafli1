@@ -33,6 +33,14 @@ export interface CartItem extends Product {
 
 export type OrderStatus = 'Baru' | 'Diproses' | 'Selesai' | 'Dibatalkan';
 
+export interface SavedOrder {
+  id: string;
+  createdAt: string;
+  items: CartItem[];
+  total: number;
+  status: OrderStatus;
+}
+
 export interface Order {
   id: string;
   created_at: string;

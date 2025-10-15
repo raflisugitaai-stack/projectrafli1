@@ -1,10 +1,18 @@
-import { ShoppingCart, Coffee, LogOut } from 'lucide-react';
+import { ShoppingCart, Coffee, LogOut, User as UserIcon, ClipboardList } from 'lucide-react';
 import { Button } from './ui/button';
 import { ThemeToggle } from './ThemeToggle';
 import { useCart } from '@/contexts/CartContext';
 import { Badge } from './ui/badge';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Header = () => {
   const { cartCount } = useCart();
@@ -17,7 +25,7 @@ const Header = () => {
           <Coffee className="h-6 w-6 text-primary" />
           <h1 className="text-2xl font-bold">KopiSenja.in</h1>
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
           <ThemeToggle />
           <Button asChild variant="ghost" size="icon" className="relative">
             <Link to="/cart">
@@ -28,10 +36,34 @@ const Header = () => {
             </Link>
           </Button>
           {user && (
-            <Button variant="ghost" size="icon" onClick={logout}>
-              <LogOut className="h-6 w-6" />
-              <span className="sr-only">Logout</span>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <UserIcon className="h-6 w-6" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Akun Saya</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/profile">
+                    <UserIcon className="mr-2 h-4 w-4" />
+                    <span>Profil</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/history">
+                    <ClipboardList className="mr-2 h-4 w-4" />
+                    <span>Riwayat Pesanan</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={logout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Logout</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
       </div>
