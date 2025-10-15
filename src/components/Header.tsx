@@ -1,12 +1,15 @@
-import { ShoppingCart, Coffee } from 'lucide-react';
+import { ShoppingCart, Coffee, LogOut } from 'lucide-react';
 import { Button } from './ui/button';
 import { ThemeToggle } from './ThemeToggle';
 import { useCart } from '@/contexts/CartContext';
 import { Badge } from './ui/badge';
 import { Link } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Header = () => {
   const { cartCount } = useCart();
+  const { logout } = useAuth();
+
   return (
     <header className="py-4 px-6 border-b sticky top-0 bg-background/95 backdrop-blur z-10">
       <div className="container mx-auto flex justify-between items-center">
@@ -23,6 +26,10 @@ const Header = () => {
                 <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-1">{cartCount}</Badge>
               )}
             </Link>
+          </Button>
+          <Button variant="ghost" size="icon" onClick={logout}>
+            <LogOut className="h-6 w-6" />
+            <span className="sr-only">Logout</span>
           </Button>
         </div>
       </div>
