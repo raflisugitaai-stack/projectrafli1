@@ -38,7 +38,6 @@ const LoginPage = () => {
                 id="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="pembeli / admin"
                 required
               />
             </div>
@@ -49,7 +48,6 @@ const LoginPage = () => {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="12345 / admin123"
                 required
               />
             </div>
