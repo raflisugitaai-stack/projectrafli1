@@ -59,10 +59,7 @@ const AdminProducts = () => {
                 <TableCell>{product.category}</TableCell>
                 <TableCell>{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(product.price)}</TableCell>
                 <TableCell>
-                  {product.stock < 5 
-                    ? <span className="text-red-500 font-bold">{product.stock}</span> 
-                    : product.stock
-                  }
+                  {product.stock}
                 </TableCell>
                 <TableCell className="text-right">
                   <Button variant="ghost" size="icon" onClick={() => openDialog(product)}>
