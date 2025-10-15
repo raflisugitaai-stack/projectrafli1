@@ -6,17 +6,28 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Star, ArrowLeft, Edit } from 'lucide-react';
+import { Star, ArrowLeft, Edit, Trash2 } from 'lucide-react';
 import NotFound from './NotFound';
 import StarRating from '@/components/StarRating';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { showSuccess, showError } from '@/utils/toast';
 import { Review } from '@/types';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const ProductDetailPage = () => {
   const { id } = useParams<{ id: string }>();
-  const { products, addReview, updateReview } = useProducts();
+  const { products, addReview, updateReview, deleteReview } = useProducts();
   const { addToCart } = useCart();
   const { user } = useAuth();
   const reviewFormRef = useRef<HTMLDivElement>(null);
@@ -63,17 +74,20 @@ const ProductDetailPage = () => {
     }
 
     if (editingReview) {
-      // Update review
       const updatedReview = { ...editingReview, rating: newRating, comment: newComment };
       updateReview(id, updatedReview);
       showSuccess('Ulasan Anda berhasil diperbarui!');
     } else {
-      // Add new review
       addReview(id, { user: user.username, comment: newComment, rating: newRating });
       showSuccess('Terima kasih atas ulasan Anda!');
     }
     
     handleCancelEdit();
+  };
+
+  const handleDeleteReview = (reviewId: string) => {
+    deleteReview(reviewId);
+    showSuccess('Ulasan Anda berhasil dihapus!');
   };
 
   return (
@@ -126,9 +140,32 @@ const ProductDetailPage = () => {
                       </div>
                     </div>
                     {user?.username === review.user && (
-                      <Button variant="ghost" size="icon" onClick={() => handleEditClick(review)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
+                      <div className="flex">
+                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(review)}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <Trash2 className="h-4 w-4 text-red-500" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Apakah Anda yakin?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Tindakan ini tidak dapat dibatalkan. Ini akan menghapus ulasan Anda secara permanen.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Batal</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDeleteReview(review.id)}>
+                                Hapus
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
                     )}
                   </CardHeader>
                   <CardContent>
