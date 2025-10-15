@@ -42,7 +42,6 @@ const LoginPage = () => {
                 id="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="pembeli / admin"
               />
             </div>
             <div className="space-y-2">
@@ -52,7 +51,6 @@ const LoginPage = () => {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="12345 / admin123"
               />
             </div>
             {error && <p className="text-sm text-red-500">{error}</p>}
