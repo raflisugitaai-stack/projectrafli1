@@ -7,7 +7,7 @@ const initialProducts: Product[] = [
     name: 'Kopi Susu Senja',
     price: 18000,
     description: 'Perpaduan espresso, susu segar, dan gula aren pilihan.',
-    image: 'https://images.unsplash.com/photo-1557772654-f0f2209315f1?q=80&w=2592&auto=format&fit=crop',
+    image: 'https://images.unsplash.com/photo-1572498852335-1a2a5b9a46c3?q=80&w=1974&auto=format&fit=crop',
     reviews: [{ id: 'r1', user: 'Budi', comment: 'Kopinya mantap!', rating: 5, productId: '1', productName: 'Kopi Susu Senja' }],
     stock: 50,
     category: 'Signature',
