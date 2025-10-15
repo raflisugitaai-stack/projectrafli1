@@ -2,14 +2,14 @@ import { useState, useMemo } from 'react';
 import ProductCard from '@/components/ProductCard';
 import PromoBanner from '@/components/user/PromoBanner';
 import { useProducts } from '@/contexts/ProductContext';
-import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ProductCategory } from '@/types';
+import { useSession } from '@/contexts/SessionContext';
 
 const HomePage = () => {
   const { products } = useProducts();
-  const { user } = useAuth();
+  const { profile } = useSession();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'Semua'>('Semua');
   const [sortBy, setSortBy] = useState('popular');
@@ -28,8 +28,8 @@ const HomePage = () => {
         return filtered.sort((a, b) => b.price - a.price);
       case 'rating-desc':
         return filtered.sort((a, b) => {
-          const ratingA = a.ratings.length > 0 ? a.ratings.reduce((x, y) => x + y, 0) / a.ratings.length : 0;
-          const ratingB = b.ratings.length > 0 ? b.ratings.reduce((x, y) => x + y, 0) / b.ratings.length : 0;
+          const ratingA = a.reviews.length > 0 ? a.reviews.reduce((x, y) => x + y.rating, 0) / a.reviews.length : 0;
+          const ratingB = b.reviews.length > 0 ? b.reviews.reduce((x, y) => x + y.rating, 0) / b.reviews.length : 0;
           return ratingB - ratingA;
         });
       default: // 'popular'
@@ -41,7 +41,7 @@ const HomePage = () => {
 
   return (
     <div className="container mx-auto py-8 px-6">
-      <h2 className="text-3xl font-bold mb-2">Selamat datang, {user?.username || 'Sobat Senja'}!</h2>
+      <h2 className="text-3xl font-bold mb-2">Selamat datang, {profile?.nama || 'Sobat Senja'}!</h2>
       <p className="text-muted-foreground mb-6">Mau ngopi apa hari ini?</p>
       
       <PromoBanner />

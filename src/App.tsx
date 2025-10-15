@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { SessionProvider, useSession } from "@/contexts/SessionContext";
 import { ProductProvider } from "@/contexts/ProductContext";
 import { CartProvider } from "@/contexts/CartContext";
 
@@ -24,12 +24,17 @@ import UserLayout from "./components/user/UserLayout";
 const queryClient = new QueryClient();
 
 const AppRoutes = () => {
-  const { user } = useAuth();
+  const { session, profile, loading } = useSession();
+
+  if (loading) {
+    return <div>Loading...</div>; // Tampilkan loading state global
+  }
+
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       
-      <Route element={<ProtectedRoute allowedRoles={['pembeli']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['pembeli', 'kasir']} />}>
         <Route element={<UserLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/product/:id" element={<ProductDetailPage />} />
@@ -48,7 +53,16 @@ const AppRoutes = () => {
         </Route>
       </Route>
 
-      <Route path="/" element={user ? (user.role === 'admin' ? <Navigate to="/admin" /> : <Navigate to="/" />) : <Navigate to="/login" />} />
+      {/* Redirect logic setelah login */}
+      <Route 
+        path="/" 
+        element={
+          session 
+            ? (profile?.role === 'admin' ? <Navigate to="/admin" /> : <Navigate to="/" />) 
+            : <Navigate to="/login" />
+        } 
+      />
+      
       <Route path="*" element={<NotFound />} />
     </Routes>
   )
@@ -59,14 +73,14 @@ const App = () => (
     <ThemeProvider defaultTheme="dark" storageKey="kopisenja-theme">
       <TooltipProvider>
         <BrowserRouter>
-          <AuthProvider>
+          <SessionProvider>
             <ProductProvider>
               <CartProvider>
                 <AppRoutes />
                 <Toaster />
               </CartProvider>
             </ProductProvider>
-          </AuthProvider>
+          </SessionProvider>
         </BrowserRouter>
       </TooltipProvider>
     </ThemeProvider>
