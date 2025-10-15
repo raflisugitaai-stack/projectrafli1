@@ -9,7 +9,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 
 const AdminProducts = () => {
   const { products, addProduct, updateProduct, deleteProduct } = useProducts();
@@ -61,7 +60,7 @@ const AdminProducts = () => {
                 <TableCell>{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(product.price)}</TableCell>
                 <TableCell>
                   {product.stock < 5 
-                    ? <Badge variant="destructive">{product.stock}</Badge> 
+                    ? <span className="text-red-500 font-bold">{product.stock}</span> 
                     : product.stock
                   }
                 </TableCell>
