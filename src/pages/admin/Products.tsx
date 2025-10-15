@@ -26,7 +26,7 @@ const AdminProducts = () => {
       if ('id' in currentProduct && currentProduct.id) {
         updateProduct(currentProduct as Product);
       } else {
-        addProduct(currentProduct as Omit<Product, 'id' | 'ratings' | 'reviews'>);
+        addProduct(currentProduct as Omit<Product, 'id' | 'reviews'>);
       }
       setIsDialogOpen(false);
       setCurrentProduct(null);
@@ -61,7 +61,7 @@ const AdminProducts = () => {
                 <TableCell>{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(product.price)}</TableCell>
                 <TableCell>
                   {product.stock < 5 
-                    ? <Badge variant="destructive">Tersisa {product.stock}</Badge> 
+                    ? <Badge variant="destructive">{product.stock}</Badge> 
                     : product.stock
                   }
                 </TableCell>
