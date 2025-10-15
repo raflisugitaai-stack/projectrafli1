@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Home, Package, MessageSquare, LogOut } from "lucide-react";
+import { Home, Package, MessageSquare, LogOut, ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -30,6 +30,10 @@ const AdminSidebar = () => {
         <NavLink to="/admin/reviews" className={navLinkClass}>
           <MessageSquare className="h-4 w-4" />
           Review
+        </NavLink>
+        <NavLink to="/admin/orders" className={navLinkClass}>
+          <ClipboardList className="h-4 w-4" />
+          Pesanan
         </NavLink>
       </nav>
       <div className="mt-auto">

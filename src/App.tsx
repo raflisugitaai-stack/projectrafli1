@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProductProvider } from "@/contexts/ProductContext";
 import { CartProvider } from "@/contexts/CartContext";
+import { OrderProvider } from "@/contexts/OrderContext";
 
 import HomePage from "./pages/HomePage";
 import CartPage from "./pages/CartPage";
@@ -14,6 +15,7 @@ import AdminLayout from "./pages/AdminLayout";
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminProducts from "./pages/admin/Products";
 import AdminReviews from "./pages/admin/Reviews";
+import AdminOrders from "./pages/admin/Orders";
 import LoginPage from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -47,6 +49,7 @@ const AppRoutes = () => {
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="products" element={<AdminProducts />} />
           <Route path="reviews" element={<AdminReviews />} />
+          <Route path="orders" element={<AdminOrders />} />
         </Route>
       </Route>
 
@@ -63,10 +66,12 @@ const App = () => (
         <BrowserRouter>
           <AuthProvider>
             <ProductProvider>
-              <CartProvider>
-                <AppRoutes />
-                <Toaster />
-              </CartProvider>
+              <OrderProvider>
+                <CartProvider>
+                  <AppRoutes />
+                  <Toaster />
+                </CartProvider>
+              </OrderProvider>
             </ProductProvider>
           </AuthProvider>
         </BrowserRouter>

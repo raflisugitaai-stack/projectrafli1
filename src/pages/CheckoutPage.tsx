@@ -7,10 +7,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { showSuccess, showError } from '@/utils/toast';
-import { SavedOrder, CustomerDetails } from '@/types';
+import { CustomerDetails } from '@/types';
+import { useOrders } from '@/contexts/OrderContext';
 
 const CheckoutPage = () => {
   const { cartItems, totalPrice, clearCart } = useCart();
+  const { addOrder } = useOrders();
   const navigate = useNavigate();
   const [customerDetails, setCustomerDetails] = useState<CustomerDetails>({
     name: '',
@@ -22,7 +24,6 @@ const CheckoutPage = () => {
     if (cartItems.length === 0) {
       navigate('/');
     }
-    // Pre-fill from profile if available
     const storedProfile = localStorage.getItem('user_profile');
     if (storedProfile) {
       const profile = JSON.parse(storedProfile);
@@ -46,18 +47,11 @@ const CheckoutPage = () => {
       return;
     }
 
-    const newOrder: SavedOrder = {
-      id: `KS-${Date.now()}`,
-      createdAt: new Date().toISOString(),
+    addOrder({
       items: cartItems,
       total: totalPrice,
-      status: 'Baru',
       customer: customerDetails,
-    };
-
-    const orderHistory = JSON.parse(localStorage.getItem('order_history') || '[]');
-    orderHistory.unshift(newOrder);
-    localStorage.setItem('order_history', JSON.stringify(orderHistory));
+    });
 
     clearCart();
     showSuccess('Pesanan Anda berhasil dibuat!');

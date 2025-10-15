@@ -1,19 +1,12 @@
-import { useState, useEffect } from 'react';
 import { SavedOrder } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ClipboardList } from 'lucide-react';
+import { useOrders } from '@/contexts/OrderContext';
 
 const OrderHistoryPage = () => {
-  const [orders, setOrders] = useState<SavedOrder[]>([]);
-
-  useEffect(() => {
-    const storedOrders = localStorage.getItem('order_history');
-    if (storedOrders) {
-      setOrders(JSON.parse(storedOrders));
-    }
-  }, []);
+  const { orders } = useOrders();
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(value);
