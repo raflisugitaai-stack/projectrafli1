@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useProducts } from '@/contexts/ProductContext';
 import { Product, PRODUCT_CATEGORIES, ProductCategory } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,17 @@ const AdminProducts = () => {
       }
       setIsDialogOpen(false);
       setCurrentProduct(null);
+    }
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCurrentProduct(prev => ({ ...prev, image: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -109,9 +120,16 @@ const AdminProducts = () => {
               <Textarea id="description" value={currentProduct?.description} onChange={(e) => setCurrentProduct({ ...currentProduct, description: e.target.value })} className="col-span-3" />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="image" className="text-right">URL Gambar</Label>
-              <Input id="image" value={currentProduct?.image} onChange={(e) => setCurrentProduct({ ...currentProduct, image: e.target.value })} className="col-span-3" />
+              <Label htmlFor="image" className="text-right">Gambar</Label>
+              <Input id="image" type="file" onChange={handleImageChange} className="col-span-3" />
             </div>
+            {currentProduct?.image && (
+              <div className="grid grid-cols-4 items-start gap-4">
+                <div className="col-start-2 col-span-3">
+                  <img src={currentProduct.image} alt="Preview" className="w-32 h-32 object-cover rounded-md" />
+                </div>
+              </div>
+            )}
           </div>
           <Button onClick={handleSave}>Simpan</Button>
         </DialogContent>
