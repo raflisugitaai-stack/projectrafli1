@@ -61,69 +61,52 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const updateLocalStorage = (updatedProducts: Product[]) => {
     localStorage.setItem('products', JSON.stringify(updatedProducts));
+    setProducts(updatedProducts);
   };
 
   const addProduct = (product: Omit<Product, 'id' | 'reviews'>) => {
-    setProducts(prev => {
-      const newProduct = { ...product, id: Date.now().toString(), reviews: [] };
-      const updated = [...prev, newProduct];
-      updateLocalStorage(updated);
-      return updated;
-    });
+    const newProduct = { ...product, id: Date.now().toString(), reviews: [] };
+    const updated = [...products, newProduct];
+    updateLocalStorage(updated);
   };
 
   const updateProduct = (updatedProduct: Product) => {
-    setProducts(prev => {
-      const updated = prev.map(p => p.id === updatedProduct.id ? updatedProduct : p);
-      updateLocalStorage(updated);
-      return updated;
-    });
+    const updated = products.map(p => p.id === updatedProduct.id ? updatedProduct : p);
+    updateLocalStorage(updated);
   };
 
   const deleteProduct = (productId: string) => {
-    setProducts(prev => {
-      const updated = prev.filter(p => p.id !== productId);
-      updateLocalStorage(updated);
-      return updated;
-    });
+    const updated = products.filter(p => p.id !== productId);
+    updateLocalStorage(updated);
   };
 
   const addReview = (productId: string, review: Omit<Review, 'id' | 'productId' | 'productName'>) => {
-    setProducts(prev => {
-      const product = prev.find(p => p.id === productId);
-      if (!product) return prev;
-      const newReview = { ...review, id: Date.now().toString(), productId, productName: product.name };
-      const updated = prev.map(p => p.id === productId ? { ...p, reviews: [...p.reviews, newReview] } : p);
-      updateLocalStorage(updated);
-      return updated;
-    });
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    const newReview = { ...review, id: Date.now().toString(), productId, productName: product.name };
+    const updated = products.map(p => p.id === productId ? { ...p, reviews: [...p.reviews, newReview] } : p);
+    updateLocalStorage(updated);
   };
 
   const updateReview = (productId: string, updatedReview: Review) => {
-    setProducts(prev => {
-      const updated = prev.map(p => {
-        if (p.id === productId) {
-          return {
-            ...p,
-            reviews: p.reviews.map(r => r.id === updatedReview.id ? updatedReview : r),
-          };
-        }
-        return p;
-      });
-      updateLocalStorage(updated);
-      return updated;
+    const updated = products.map(p => {
+      if (p.id === productId) {
+        return {
+          ...p,
+          reviews: p.reviews.map(r => r.id === updatedReview.id ? updatedReview : r),
+        };
+      }
+      return p;
     });
+    updateLocalStorage(updated);
   };
 
   const deleteReview = (reviewId: string) => {
-    setProducts(prev => {
-      const updated = prev.map(p => ({
-        ...p,
-        reviews: p.reviews.filter(r => r.id !== reviewId),
-      }));
-      updateLocalStorage(updated);
-      return updated;
-    });
+    const updated = products.map(p => ({
+      ...p,
+      reviews: p.reviews.filter(r => r.id !== reviewId),
+    }));
+    updateLocalStorage(updated);
   };
 
   return (

@@ -3,19 +3,12 @@ import { Button } from './ui/button';
 import { ThemeToggle } from './ThemeToggle';
 import { useCart } from '@/contexts/CartContext';
 import { Badge } from './ui/badge';
-import { Link, useNavigate } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
-import { useSession } from '@/contexts/SessionContext';
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Header = () => {
   const { cartCount } = useCart();
-  const { session } = useSession();
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    navigate('/login');
-  };
+  const { user, logout } = useAuth();
 
   return (
     <header className="py-4 px-6 border-b sticky top-0 bg-background/95 backdrop-blur z-10">
@@ -34,8 +27,8 @@ const Header = () => {
               )}
             </Link>
           </Button>
-          {session && (
-            <Button variant="ghost" size="icon" onClick={handleLogout}>
+          {user && (
+            <Button variant="ghost" size="icon" onClick={logout}>
               <LogOut className="h-6 w-6" />
               <span className="sr-only">Logout</span>
             </Button>

@@ -1,29 +1,20 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { useSession } from '@/contexts/SessionContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface ProtectedRouteProps {
   allowedRoles: string[];
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) => {
-  const { session, profile, loading } = useSession();
+  const { user } = useAuth();
 
-  if (loading) {
-    return <div>Loading...</div>; // Atau tampilkan komponen skeleton/spinner
-  }
-
-  if (!session) {
+  if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  if (!profile || !allowedRoles.includes(profile.role)) {
-    // Arahkan ke halaman yang sesuai jika peran tidak cocok
-    // Misalnya, jika admin mencoba akses halaman pembeli, arahkan ke dashboard admin
-    if (profile?.role === 'admin') {
-      return <Navigate to="/admin" replace />;
-    }
-    return <Navigate to="/login" replace />;
+  if (!allowedRoles.includes(user.role)) {
+    return <Navigate to={user.role === 'admin' ? '/admin' : '/'} replace />;
   }
 
   return <Outlet />;

@@ -1,17 +1,24 @@
-import { supabase } from '@/integrations/supabase/client';
-import { Auth } from '@supabase/auth-ui-react';
-import { ThemeSupa } from '@supabase/auth-ui-shared';
+import { useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Coffee } from 'lucide-react';
-import { Navigate } from 'react-router-dom';
-import { useSession } from '@/contexts/SessionContext';
 
 const LoginPage = () => {
-  const { session } = useSession();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const { login } = useAuth();
 
-  if (session) {
-    return <Navigate to="/" replace />;
-  }
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const success = login(username, password);
+    if (!success) {
+      setError('Username atau password salah.');
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
@@ -21,38 +28,36 @@ const LoginPage = () => {
             <Coffee className="h-8 w-8 text-primary" />
             <CardTitle className="text-3xl">KopiSenja.in</CardTitle>
           </div>
-          <CardDescription>Masuk atau daftar untuk melanjutkan</CardDescription>
+          <CardDescription>Masuk untuk melanjutkan</CardDescription>
         </CardHeader>
         <CardContent>
-          <Auth
-            supabaseClient={supabase}
-            appearance={{ theme: ThemeSupa }}
-            providers={[]}
-            theme="dark"
-            localization={{
-              variables: {
-                sign_in: {
-                  email_label: 'Alamat Email',
-                  password_label: 'Kata Sandi',
-                  button_label: 'Masuk',
-                  social_provider_text: 'Masuk dengan {{provider}}',
-                  link_text: 'Sudah punya akun? Masuk',
-                },
-                sign_up: {
-                  email_label: 'Alamat Email',
-                  password_label: 'Kata Sandi',
-                  button_label: 'Daftar',
-                  link_text: 'Belum punya akun? Daftar',
-                },
-                forgotten_password: {
-                  email_label: 'Alamat Email',
-                  password_label: 'Kata Sandi Anda',
-                  button_label: 'Kirim instruksi reset',
-                  link_text: 'Lupa kata sandi?',
-                },
-              },
-            }}
-          />
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="username">Username</Label>
+              <Input
+                id="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="pembeli / admin"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="12345 / admin123"
+                required
+              />
+            </div>
+            {error && <p className="text-sm text-red-500">{error}</p>}
+            <Button type="submit" className="w-full">
+              Masuk
+            </Button>
+          </form>
         </CardContent>
       </Card>
     </div>
