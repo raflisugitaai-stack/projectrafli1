@@ -56,6 +56,14 @@ const OrderHistoryPage = () => {
                   <AccordionItem value="item-1">
                     <AccordionTrigger>Lihat Detail Pesanan</AccordionTrigger>
                     <AccordionContent>
+                      {order.customer && (
+                        <div className="mb-4 p-3 bg-muted/50 rounded-md">
+                          <h4 className="font-semibold mb-2">Detail Pengiriman:</h4>
+                          <p className="text-sm"><strong>Nama:</strong> {order.customer.name}</p>
+                          <p className="text-sm"><strong>No. HP:</strong> {order.customer.phone}</p>
+                          <p className="text-sm"><strong>Alamat:</strong> {order.customer.address}</p>
+                        </div>
+                      )}
                       <ul className="space-y-2">
                         {order.items.map(item => (
                           <li key={item.id} className="flex justify-between">
