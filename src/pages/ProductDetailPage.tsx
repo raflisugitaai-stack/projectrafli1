@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useProducts } from '@/contexts/ProductContext';
 import { useCart } from '@/contexts/CartContext';
-import { useAuth } from '@/contexts/AuthContext';
+import { useSession } from '@/contexts/SessionContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +29,7 @@ const ProductDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const { products, addReview, updateReview, deleteReview } = useProducts();
   const { addToCart } = useCart();
-  const { user } = useAuth();
+  const { profile, user } = useSession();
   const reviewFormRef = useRef<HTMLDivElement>(null);
 
   const [newRating, setNewRating] = useState(0);
@@ -47,7 +47,8 @@ const ProductDetailPage = () => {
     : 'N/A';
   
   const isOutOfStock = product.stock === 0;
-  const userHasReviewed = user && product.reviews.some(r => r.user === user.username);
+  const reviewerName = profile?.nama || user?.email;
+  const userHasReviewed = reviewerName && product.reviews.some(r => r.user === reviewerName);
 
   const handleEditClick = (review: Review) => {
     setEditingReview(review);
@@ -63,7 +64,7 @@ const ProductDetailPage = () => {
   };
 
   const handleSubmitReview = () => {
-    if (!id || !user) return;
+    if (!id || !reviewerName) return;
     if (newRating === 0) {
       showError('Harap berikan rating bintang.');
       return;
@@ -78,7 +79,7 @@ const ProductDetailPage = () => {
       updateReview(id, updatedReview);
       showSuccess('Ulasan Anda berhasil diperbarui!');
     } else {
-      addReview(id, { user: user.username, comment: newComment, rating: newRating });
+      addReview(id, { user: reviewerName, comment: newComment, rating: newRating });
       showSuccess('Terima kasih atas ulasan Anda!');
     }
     
@@ -139,7 +140,7 @@ const ProductDetailPage = () => {
                         ))}
                       </div>
                     </div>
-                    {user?.username === review.user && (
+                    {reviewerName === review.user && (
                       <div className="flex">
                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(review)}>
                           <Edit className="h-4 w-4" />
