@@ -6,8 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ProductCategory } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
-import { MessageCircle } from 'lucide-react';
 
 const HomePage = () => {
   const { products } = useProducts();
@@ -88,13 +86,6 @@ const HomePage = () => {
           <p className="col-span-full text-center text-muted-foreground">Menu yang kamu cari tidak ditemukan.</p>
         )}
       </div>
-
-      <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" className="fixed bottom-6 right-6">
-        <Button size="lg" className="rounded-full shadow-lg">
-          <MessageCircle className="mr-2 h-5 w-5" />
-          Hubungi via WhatsApp
-        </Button>
-      </a>
     </div>
   );
 };
